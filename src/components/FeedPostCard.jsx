@@ -652,8 +652,13 @@ return (
                       style={{ background: "none", border: "none", cursor: "pointer", color: commentReactions[comment.id]?.userReacted ? "#ef4444" : C.textDim, fontSize: 12, padding: 0, display: "flex", alignItems: "center", gap: 4 }}>
                       {commentReactions[comment.id]?.userReacted ? "❤️" : "🤍"} {commentReactions[comment.id]?.count || 0}
                     </button>
-                    {!readOnly && currentUser && (
-                      <button onClick={() => setReplyTo({ id: comment.id, name: authorName })}
+                    {/* onCommentReply lets a host (NPC Studio) own the reply flow even when
+                        the card is readOnly. Without it, behavior is unchanged. */}
+                    {((!readOnly && currentUser) || onCommentReply) && (
+                      <button onClick={() => {
+                        if (onCommentReply) onCommentReply({ id: comment.id, name: authorName, userId: comment.user_id });
+                        else setReplyTo({ id: comment.id, name: authorName });
+                      }}
                         style={{ background: "none", border: "none", cursor: "pointer", color: C.textDim, fontSize: 12, padding: 0 }}>
                         Reply
                       </button>
